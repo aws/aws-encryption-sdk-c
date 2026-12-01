@@ -1,0 +1,96 @@
+name: AWS CodeBuild Batch Workflow
+
+on:
+  workflow_call:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build_test_dynamic:
+    name: Build Test Dynamic (${{ matrix.project }})
+    runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-encryption-sdk-c-${{ github.run_id }}-${{ github.run_attempt }}
+    strategy:
+      matrix:
+        project: [csdk-ubuntu-latest-x64-awslc, csdk-ubuntu-latest-x64]
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
+          aws-region: us-west-2
+      
+      - name: Run CodeBuild
+        uses: aws-actions/aws-codebuild-run-build@v1
+        with:
+          project-name: ${{ matrix.project }}
+          buildspec-override: codebuild/ubuntu-latest-x64/build_test.yml
+          env-vars-for-codebuild: TEST_MODE
+        env:
+          TEST_MODE: dynamic
+
+  build_test_static_debug:
+    name: Build Test Static Debug (${{ matrix.project }})
+    runs-on: *codebuild-linux
+    needs: build_test_dynamic
+    strategy:
+      matrix:
+        project: [csdk-ubuntu-latest-x64-awslc, csdk-ubuntu-latest-x64]
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
+          aws-region: us-west-2
+      
+      - name: Run CodeBuild
+        uses: aws-actions/aws-codebuild-run-build@v1
+        with:
+          project-name: ${{ matrix.project }}
+          buildspec-override: codebuild/ubuntu-latest-x64/build_test.yml
+          env-vars-for-codebuild: TEST_MODE
+        env:
+          TEST_MODE: static_debug
+
+  build_test_static_valgrind:
+    name: Build Test Static Valgrind (${{ matrix.project }})
+    runs-on: *codebuild-linux
+    needs: build_test_static_debug
+    strategy:
+      matrix:
+        project: [csdk-ubuntu-latest-x64-awslc, csdk-ubuntu-latest-x64]
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
+          aws-region: us-west-2
+      
+      - name: Run CodeBuild
+        uses: aws-actions/aws-codebuild-run-build@v1
+        with:
+          project-name: ${{ matrix.project }}
+          buildspec-override: codebuild/ubuntu-latest-x64/build_test.yml
+          env-vars-for-codebuild: TEST_MODE
+        env:
+          TEST_MODE: static_valgrind
+
+  compliance:
+    name: Compliance (${{ matrix.project }})
+    runs-on: *codebuild-linux
+    strategy:
+      matrix:
+        project: [csdk-ubuntu-latest-x64-awslc, csdk-ubuntu-latest-x64]
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.CI_AWS_ROLE_ARN }}
+          aws-region: us-west-2
+      
+      - name: Run CodeBuild
+        uses: aws-actions/aws-codebuild-run-build@v1
+        with:
+          project-name: ${{ matrix.project }}
+          buildspec-override: codebuild/ubuntu-latest-x64/compliance.yml
