@@ -56,17 +56,17 @@ jobs:
   # The cross-language TestServer run, from the shared commons workflow. This
   # checkout supplies the c server and library; every other server comes from
   # its configured branch. Only the pairs involving c run; the full matrix
-  # runs in commons. repo-pat reads the private aws-crypto-tools-rust clones.
+  # runs in commons.
   test-server:
     name: TestServer
     permissions:
       contents: read
       actions: read
       id-token: write
-    uses: aws/aws-crypto-tools-commons/.github/workflows/esdk-test-server-reusable.yml@main
+    # TODO: point this and commons-ref at main once aws/aws-crypto-tools-commons#89 merges.
+    uses: aws/aws-crypto-tools-commons/.github/workflows/esdk-test-server-reusable.yml@lucmcdon/test-server-infra
     with:
+      commons-ref: lucmcdon/test-server-infra
       focus: c
       checkout-languages: c
       runner: ubuntu-latest
-    secrets:
-      repo-pat: ${{ secrets.COMMONS_REPO_PAT }}
