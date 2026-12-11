@@ -308,6 +308,9 @@ NONDET_STATIC ?=
 
 # Flags to pass to goto-cc for compilation and linking
 COMPILE_FLAGS ?= -Wall
+# Compile as C99, like the library. GCC 15 defaults to C23, whose va_start CBMC
+# can't model.
+COMPILE_FLAGS += -std=gnu99
 LINK_FLAGS ?= -Wall
 EXPORT_FILE_LOCAL_SYMBOLS ?= --export-file-local-symbols
 
@@ -465,7 +468,6 @@ COMMA :=,
 # Set C compiler defines
 
 CBMCFLAGS += --object-bits $(CBMC_OBJECT_BITS)
-COMPILE_FLAGS += --object-bits $(CBMC_OBJECT_BITS)
 
 DEFINES += -DCBMC=1
 DEFINES += -DCBMC_OBJECT_BITS=$(CBMC_OBJECT_BITS)
@@ -485,6 +487,12 @@ endif
 
 CBMC_REMOVE_FUNCTION_BODY := $(patsubst %,--remove-function-body %, $(REMOVE_FUNCTION_BODY))
 CBMC_RESTRICT_FUNCTION_POINTER := $(patsubst %,--restrict-function-pointer %, $(RESTRICT_FUNCTION_POINTER))
+
+# With --unwinding-assertions, CBMC 6 fails every call to a function with no
+# body. Give removed functions and nondet_* functions a body that returns an
+# unconstrained value, as described for REMOVE_FUNCTION_BODY above.
+NO_BODY_FUNCTIONS := nondet_.* $(REMOVE_FUNCTION_BODY)
+CBMC_GENERATE_FUNCTION_BODY := --generate-function-body "^($(subst $(SPACE),|,$(strip $(NO_BODY_FUNCTIONS))))$$" --generate-function-body-options nondet-return
 
 ################################################################
 # Targets for rewriting source files with crangler
@@ -618,7 +626,7 @@ $(HARNESS_GOTO)1.goto: $(PROOF_GOTO)1.goto $(PROJECT_GOTO)2.goto
 $(HARNESS_GOTO)2.goto: $(HARNESS_GOTO)1.goto
 	$(LITANI) add-job \
 	  --command \
-	    '$(GOTO_INSTRUMENT) $(CBMC_VERBOSITY) $(CBMC_RESTRICT_FUNCTION_POINTER) $^ $@' \
+	    '$(GOTO_INSTRUMENT) $(CBMC_VERBOSITY) $(CBMC_RESTRICT_FUNCTION_POINTER) $(CBMC_GENERATE_FUNCTION_BODY) $^ $@' \
 	  --inputs $^ \
 	  --outputs $@ \
 	  --stdout-file $(LOGDIR)/restrict_function_pointer-log.txt \
