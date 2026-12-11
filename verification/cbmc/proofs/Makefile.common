@@ -261,10 +261,6 @@ CBMCFLAGS += $(CBMC_FLAG_UNWIND) $(CBMC_UNWINDSET) $(CBMC_FLAG_FLUSH)
 
 # CBMC flags used for property checking
 
-# CBMC 6 adds default checks, and one of them fails every call to a function
-# with no body. The proofs remove some bodies on purpose (REMOVE_FUNCTION_BODY),
-# so run only the checks listed here.
-CHECKFLAGS += --no-standard-checks
 CHECKFLAGS += $(CBMC_FLAG_MALLOC_MAY_FAIL)
 CHECKFLAGS += $(CBMC_FLAG_MALLOC_FAIL_NULL)
 CHECKFLAGS += $(CBMC_FLAG_BOUNDS_CHECK)
@@ -492,6 +488,12 @@ endif
 CBMC_REMOVE_FUNCTION_BODY := $(patsubst %,--remove-function-body %, $(REMOVE_FUNCTION_BODY))
 CBMC_RESTRICT_FUNCTION_POINTER := $(patsubst %,--restrict-function-pointer %, $(RESTRICT_FUNCTION_POINTER))
 
+# With --unwinding-assertions, CBMC 6 fails every call to a function with no
+# body. Give removed functions and nondet_* functions a body that returns an
+# unconstrained value, as described for REMOVE_FUNCTION_BODY above.
+NO_BODY_FUNCTIONS := nondet_.* $(REMOVE_FUNCTION_BODY)
+CBMC_GENERATE_FUNCTION_BODY := --generate-function-body "^($(subst $(SPACE),|,$(strip $(NO_BODY_FUNCTIONS))))$$" --generate-function-body-options nondet-return
+
 ################################################################
 # Targets for rewriting source files with crangler
 
@@ -624,7 +626,7 @@ $(HARNESS_GOTO)1.goto: $(PROOF_GOTO)1.goto $(PROJECT_GOTO)2.goto
 $(HARNESS_GOTO)2.goto: $(HARNESS_GOTO)1.goto
 	$(LITANI) add-job \
 	  --command \
-	    '$(GOTO_INSTRUMENT) $(CBMC_VERBOSITY) $(CBMC_RESTRICT_FUNCTION_POINTER) $^ $@' \
+	    '$(GOTO_INSTRUMENT) $(CBMC_VERBOSITY) $(CBMC_RESTRICT_FUNCTION_POINTER) $(CBMC_GENERATE_FUNCTION_BODY) $^ $@' \
 	  --inputs $^ \
 	  --outputs $@ \
 	  --stdout-file $(LOGDIR)/restrict_function_pointer-log.txt \
