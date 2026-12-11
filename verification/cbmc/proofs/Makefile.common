@@ -261,6 +261,10 @@ CBMCFLAGS += $(CBMC_FLAG_UNWIND) $(CBMC_UNWINDSET) $(CBMC_FLAG_FLUSH)
 
 # CBMC flags used for property checking
 
+# CBMC 6 adds default checks, and one of them fails every call to a function
+# with no body. The proofs remove some bodies on purpose (REMOVE_FUNCTION_BODY),
+# so run only the checks listed here.
+CHECKFLAGS += --no-standard-checks
 CHECKFLAGS += $(CBMC_FLAG_MALLOC_MAY_FAIL)
 CHECKFLAGS += $(CBMC_FLAG_MALLOC_FAIL_NULL)
 CHECKFLAGS += $(CBMC_FLAG_BOUNDS_CHECK)
@@ -308,6 +312,9 @@ NONDET_STATIC ?=
 
 # Flags to pass to goto-cc for compilation and linking
 COMPILE_FLAGS ?= -Wall
+# Compile as C99, like the library. GCC 15 defaults to C23, whose va_start CBMC
+# can't model.
+COMPILE_FLAGS += -std=gnu99
 LINK_FLAGS ?= -Wall
 EXPORT_FILE_LOCAL_SYMBOLS ?= --export-file-local-symbols
 
