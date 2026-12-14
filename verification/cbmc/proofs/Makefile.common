@@ -491,8 +491,10 @@ CBMC_RESTRICT_FUNCTION_POINTER := $(patsubst %,--restrict-function-pointer %, $(
 # With --unwinding-assertions, CBMC 6 fails every call to a function with no
 # body. Give removed functions and nondet_* functions a body that returns an
 # unconstrained value, as described for REMOVE_FUNCTION_BODY above.
+# Litani copies the command into a ninja file, and ninja reads a lone $ as an
+# escape, so the regex's end anchor is $$$$: make passes $$, and ninja runs $.
 NO_BODY_FUNCTIONS := nondet_.* $(REMOVE_FUNCTION_BODY)
-CBMC_GENERATE_FUNCTION_BODY := --generate-function-body "^($(subst $(SPACE),|,$(strip $(NO_BODY_FUNCTIONS))))$$" --generate-function-body-options nondet-return
+CBMC_GENERATE_FUNCTION_BODY := --generate-function-body "^($(subst $(SPACE),|,$(strip $(NO_BODY_FUNCTIONS))))$$$$" --generate-function-body-options nondet-return
 
 ################################################################
 # Targets for rewriting source files with crangler
