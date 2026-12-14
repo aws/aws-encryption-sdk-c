@@ -32,6 +32,7 @@ void aws_cryptosdk_priv_hdr_parse_message_id_harness() {
     __CPROVER_assume(aws_byte_cursor_is_bounded(pcursor, MAX_BUFFER_SIZE));
     ensure_byte_cursor_has_allocated_buffer_member(pcursor);
     __CPROVER_assume(aws_byte_cursor_is_valid(pcursor));
+    __CPROVER_assume(aws_cryptosdk_alg_properties_is_valid(alg_props));
 
     /* Save current state of the data structure */
     struct aws_byte_buf old_iv = hdr->iv;
