@@ -22,10 +22,10 @@ jobs:
   build-and-test:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Checkout aws-c-common
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: awslabs/aws-c-common
           path: aws-c-common
