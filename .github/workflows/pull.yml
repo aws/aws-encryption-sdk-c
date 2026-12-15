@@ -19,7 +19,7 @@ jobs:
     uses: ./.github/workflows/osx.yml
     with:
       platforms: >-
-        [{"os": "ubuntu-22.04", "runner": "codebuild-CryptoToolsCI-linux-aws-encryption-sdk-c-${{ github.run_id }}-${{ github.run_attempt }}", "openssl_version": "openssl@1.1"}]
+        [{"os": "ubuntu-22.04", "runner": "codebuild-CryptoToolsCI-linux-aws-encryption-sdk-c-${{ github.run_id }}-${{ github.run_attempt }}", "openssl_version": "openssl@3"}]
     secrets: inherit
   osx-macos:
     name: osx (macOS)
@@ -31,6 +31,8 @@ jobs:
   proof-ci:
     uses: ./.github/workflows/proof_ci.yml
     secrets: inherit
+  coverage:
+    uses: ./.github/workflows/coverage.yml
   pr-ci-all-required:
     if: always()
     needs:

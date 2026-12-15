@@ -29,6 +29,7 @@ HARNESS_FILE = $(HARNESS_ENTRY).c
 CBMCFLAGS +=
 
 PROJECT_SOURCES += $(SRCDIR)/source/default_cmm.c
+PROJECT_SOURCES += $(SRCDIR)/source/header.c
 PROJECT_SOURCES += $(SRCDIR)/source/materials.c
 
 PROOF_SOURCES += $(COMMON_PROOF_SOURCE)/make_common_data_structures.c

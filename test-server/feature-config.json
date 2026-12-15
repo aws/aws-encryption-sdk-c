@@ -1,0 +1,28 @@
+{
+  "supportedFeatures": [
+    "streaming",
+    "raw-aes",
+    "raw-rsa",
+    "multi",
+    "caching"
+  ],
+  "unsupportedFeatures": [
+    "hierarchical",
+    "raw-ecdh",
+    "aws-kms",
+    "aws-kms-multi",
+    "aws-kms-discovery",
+    "aws-kms-mrk",
+    "aws-kms-mrk-multi",
+    "aws-kms-mrk-discovery",
+    "aws-kms-rsa",
+    "aws-kms-ecdh",
+    "required-encryption-context",
+    "default-cmm-reproduced-encryption-context"
+  ],
+  "rawRsaPaddingSchemes": [
+    "PKCS1",
+    "OAEP_SHA1_MGF1",
+    "OAEP_SHA256_MGF1"
+  ]
+}

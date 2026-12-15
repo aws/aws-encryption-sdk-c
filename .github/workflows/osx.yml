@@ -9,7 +9,7 @@ on:
         # macos-latest-large is the latest intel based runner
         default: >-
           [{"os": "macos-latest-large", "runner": "macos-latest-large", "openssl_version": "openssl@3"},
-           {"os": "ubuntu-22.04", "runner": "codebuild-CryptoToolsCI-linux-aws-encryption-sdk-c-${{ github.run_id }}-${{ github.run_attempt }}", "openssl_version": "openssl@1.1"}]
+           {"os": "ubuntu-22.04", "runner": "codebuild-CryptoToolsCI-linux-aws-encryption-sdk-c-${{ github.run_id }}-${{ github.run_attempt }}", "openssl_version": "openssl@3"}]
 
 
 jobs:
@@ -64,13 +64,17 @@ jobs:
 
       - name: Build and install aws-sdk-cpp
         if: matrix.platform.os != 'ubuntu-22.04'
+        env:
+          OPENSSL_VERSION: ${{ matrix.platform.openssl_version }}
         run: |
           # remove the following line once aws-sdk-cpp fixes linux-shared/SimpleUDP.cpp
           perl -i -p -e 's/"-Werror"//' aws-sdk-cpp/cmake/compiler_settings.cmake
           mkdir -p build-aws-sdk-cpp || true
           mkdir -p install || true
           cd build-aws-sdk-cpp
-          cmake -G Xcode -DTARGET_ARCH="APPLE" -DBUILD_SHARED_LIBS=ON -DBUILD_ONLY="kms" -DENABLE_UNITY_BUILD=ON -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install -DCMAKE_PREFIX_PATH=${{github.workspace}}/install ../aws-sdk-cpp
+          # The SDK's CRT builds s2n on macOS against the system libcrypto, and
+          # s2n looks for libcrypto only under CMAKE_PREFIX_PATH.
+          cmake -G Xcode -DTARGET_ARCH="APPLE" -DBUILD_SHARED_LIBS=ON -DBUILD_ONLY="kms" -DENABLE_UNITY_BUILD=ON -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install "-DCMAKE_PREFIX_PATH=${{github.workspace}}/install;$(brew --prefix "$OPENSSL_VERSION")" ../aws-sdk-cpp
           xcodebuild -target ALL_BUILD
           xcodebuild -target install
 
@@ -101,7 +105,8 @@ jobs:
         run: |
           mkdir build-aws-encryption-sdk-c || true
           cd build-aws-encryption-sdk-c
-          cmake -G Xcode -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install -DCMAKE_PREFIX_PATH=${{github.workspace}}/install -DOPENSSL_ROOT_DIR="/usr/local/opt/${OPENSSL_VERSION}" ../
+          # find_package(AWSSDK) loads s2n's config, which looks for libcrypto only under CMAKE_PREFIX_PATH.
+          cmake -G Xcode -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install "-DCMAKE_PREFIX_PATH=${{github.workspace}}/install;$(brew --prefix "$OPENSSL_VERSION")" -DOPENSSL_ROOT_DIR="/usr/local/opt/${OPENSSL_VERSION}" ../
           xcodebuild -target ALL_BUILD
           xcodebuild -scheme RUN_TESTS
 
