@@ -1,10 +1,16 @@
+# Homebrew installs under /opt/homebrew on Apple silicon and under /usr/local on Intel Macs.
+# Homebrew does not link its OpenSSL into HOMEBREW_PREFIX, so libcrypto is found under OPENSSL_PREFIX.
+HOMEBREW_PREFIX ?= /opt/homebrew
+OPENSSL_PREFIX ?= $(HOMEBREW_PREFIX)/opt/openssl@3
+
 test_vectors: *.cpp *.h
 	g++ -g -ggdb --std=c++17 -o test_vectors -I../../include/ \
 	-Wl,-rpath,../../build-aws-encryption-sdk-c/Debug/ \
 	-Wl,-rpath,../../build-aws-encryption-sdk-c/aws-encryption-sdk-cpp/Debug/ \
 	-Wl,-rpath,../../install/lib/ \
 	base64.cpp do_decrypt.cpp do_encrypt.cpp parse_encrypt.cpp parse_keys.cpp test_vectors.cpp \
-	-I/opt/homebrew/include/ -L/opt/homebrew/lib/ \
+	-I$(HOMEBREW_PREFIX)/include/ -L$(HOMEBREW_PREFIX)/lib/ \
+	-I$(OPENSSL_PREFIX)/include/ -L$(OPENSSL_PREFIX)/lib/ \
 	-I../../install/include/ -L../../install/lib/ -I ../../aws-encryption-sdk-cpp/include/ \
 	../../build-aws-encryption-sdk-c/Debug/libaws-encryption-sdk.dylib \
 	../../build-aws-encryption-sdk-c/aws-encryption-sdk-cpp/Debug/libaws-encryption-sdk-cpp.dylib \

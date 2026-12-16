@@ -125,7 +125,11 @@ jobs:
 
       - name: Run Interop Test Vectors
         if: matrix.platform.os != 'ubuntu-22.04'
+        env:
+          OPENSSL_VERSION: ${{ matrix.platform.openssl_version }}
         run: |
+          export HOMEBREW_PREFIX="$(brew --prefix)"
+          export OPENSSL_PREFIX="$(brew --prefix "$OPENSSL_VERSION")"
           cd tests/TestVectors/
           make decrypt_dafny
           make encrypt
